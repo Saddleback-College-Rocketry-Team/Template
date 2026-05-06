@@ -1,7 +1,6 @@
 /**
  * @file main.cpp
- * @date 4-13-2026
- * @details main code, what will be uploaded to microcontroller. This is
+ * @details Main code, what will be uploaded to microcontroller. This is
  *          assuming the component is a Teensy
  */
 #ifndef MAIN_CPP
@@ -12,10 +11,12 @@
 #include <Arduino.h>  // To make it compatible for Platform.IO
                       // delete if you're using Arduino IDE
 #include <SD.h>       // Teensy SD config
-#include <Wire.h>     // Teensy
+#include <Wire.h>     // Teensy for wire configs
 
 // OUR CUSTOM LIBRARY 
 #include <CSV.h>      // CSV files
+
+// SENSOR LIBRARIES
 
 #endif
 
@@ -24,11 +25,11 @@
  * Things that we might need to change
  **********************************************************************/
 // SIZES: size = send rate (second) * read rate (Hz)
-const uint8_t SIZE_BUFFER_RAM = 30;
+const uint8_t SIZE_BUFFER_RAM = 10;
 
 // RATES: rate (millis) = 1000 millis /  times to run per second
-const uint8_t READ_RATE_BUFFER_RAM = 100;   // 10Hz, read sensor data
-const uint8_t READ_RATE_SD = 1000;          // 1Hz, save to sd
+const uint8_t RATE_BUFFER_RAM = 100;   // 10Hz, read sensor data
+const uint8_t RATE_SD = 1000;          // 1Hz, save to sd
 
 /***********************************************************************
  * CONTANTS AND VARIABLES
@@ -36,26 +37,30 @@ const uint8_t READ_RATE_SD = 1000;          // 1Hz, save to sd
 // CSV FILES
 CSV file("file.txt");
 
+// SENSOR OBJECTS
+
 // COUNTER
 uint8_t counter_ram = 0;    // index for ram buffer
+uint8_t indexSave;          // index for saving to sd
 
 // VARIABLES FOR KEEPING TRACK OF TIME
 float currentTime;    // current time, from when sensor was turned on
-float lastReadBuffer; // last time sensor was read
+float lastBufferRam;  // last time sensor was read
 float lastSDSave;     // last time data was saved to sd
-
 
 /***********************************************************************
  * PACKETS
  **********************************************************************/
-struct packetBuffer {
-  float readTime;
-}; // END packetBuffer
+// Packet for RAM buffer - general sensors
+struct packetRam {
+  float readTime;   // time read data
+}; // END packetRam
 
 /***********************************************************************
  * BUFFERS
  **********************************************************************/
-packetBuffer BufferRam[SIZE_BUFFER_RAM];
+// Buffer for all sensors
+packetRam BufferRam[SIZE_BUFFER_RAM];
 
 /***********************************************************************
  * CODE THAT RUNS ONCE
@@ -65,13 +70,21 @@ void setup() {
   Wire.begin();     // Default
 
   // UART CONNECTIONS
+  Serial.begin(115600);
 
-  // BAUD RATE
+  // CONFIGS FOR TRANSMITTING OR RECEIVING
+
+  /*********************************************************************
+   * CHECK IF SENSORS ARE CONNECTED HERE
+   ********************************************************************/
+  // sensor code
   
   // DELAY, milli seconds
   delay(300);
 
-} // END setup()
+} // END setup() -------------------------------------------------------
+
+
 
 /***********************************************************************
  * CODE THAT WILL RUN CONTINUOUSLY
@@ -81,11 +94,17 @@ void loop() {
   currentTime = millis();
 
   /*********************************************************************
-   * READING SENSOR DATA
+   * RAM BUFFER: READING SENSOR DATA
+   * -------------------------------------------------------------------
+   * Condition:
+   *  if its time to read AND if our buffer isnt full
+   * 
+   * For sensors / data:
+   *  -
    ********************************************************************/
-  if (currentTime - lastReadBuffer >= READ_RATE_BUFFER_RAM) {
+  if (currentTime - lastBufferRam >= RATE_BUFFER_RAM) {
 
-    // INUT CODE TO READ
+    // INPUT CODE TO READ SENSORS
     
     // INCREMENT INDEX FOR NEXT READ
     counter_ram++;
@@ -93,17 +112,30 @@ void loop() {
 
   /*********************************************************************
    * SAVING TO SD
+   * -------------------------------------------------------------------
+   * Note: code is assuming transmitting and sd saving rate are the same
+   * 
+   * Condition:
+   *  if its time to save AND if our buffer is full
+   * 
+   * For sensors / data:
+   *  -
    ********************************************************************/
-  if (currentTime - lastSDSave >= READ_RATE_SD) {
+  if (currentTime - lastSDSave >= RATE_SD) {
+    uint8_t indexSave = 0;
 
-    for (int index = 0; index < SIZE_BUFFER_RAM; index++) {
-    } // END for
+    while (indexSave < SIZE_BUFFER_RAM) {
+
+      // INCREMENT COUNTER
+      indexSave++;
+
+    } // END while
     
     // REST WRITING COUNTERS
     counter_ram = 0;
   } // END if
 
-} // END loop()
+} // END loop() --------------------------------------------------------
 
 /***********************************************************************
  * FUNCTION DEFINITIONS

@@ -1,10 +1,12 @@
+# Disabled unless you're making a large code and would like to use this
+# to help keep track of things / have easier documentation
+
 # To make doxygen page must first do the following steps:
 
 # Must enable permissions first:
 #   1. Go to Repo
 #   2. Click "Settings"
 #   3. "Actions"
-#   4.  
 
 # Create a Page
 #   1. Go to Repo
@@ -12,15 +14,15 @@
 #   3. Click "Pages"
 #   4. "Deploy from a branch"
 #   5. "GitHub Actions"
-#   6. 
 
 name: Build and Publish Doxygen
 
 # Will only modify and read when changes to main branch happen
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+# uncomment this section if you want to reenable doxygen
+# on:
+#   push:
+#     branches: [ main ]
+#   workflow_dispatch:
 
 # Giving actions permissions
 permissions:
